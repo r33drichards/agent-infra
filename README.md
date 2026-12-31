@@ -59,6 +59,24 @@ exposes the reference example as a template:
 `nix flake new -t github:r33drichards/agent-infra <dir>` (or
 `nix flake new -t . <dir>` from a checkout).
 
+## CI: changes land through GitHub Actions
+
+The `tofu` workflow (`.github/workflows/tofu.yml`) is the normal
+path for `projects/irc`:
+
+- A pull request validates every root and module and posts the
+  `projects/irc` plan in the run summary. Nothing is applied.
+- Merging to `main` (or dispatching the workflow by hand) applies
+  `projects/irc` and commits the resulting encrypted state back
+  to `main`. The credentials it needs — the Railway token, the
+  bundle token, the state passphrase — are Actions secrets.
+
+Because git is the state store, applies are serialized by a
+concurrency group, and a local `tofu apply` must not overlap a
+workflow run. Local plans and validation are always safe.
+`examples/current` is validated in CI but never applied from
+there (see its README for why).
+
 Each root (`projects/irc/`, `examples/current/`) is its own
 OpenTofu working directory with its own state; the modules are
 shared building blocks. Validate a change before pushing:

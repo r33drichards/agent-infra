@@ -1,0 +1,113 @@
+name: tofu
+
+# How changes land in this repository:
+# - Pull request: validate everything and plan projects/irc; the
+#   plan lands in the run summary. Nothing is applied.
+# - Push to main (or a manual dispatch): plan and apply
+#   projects/irc, then commit the resulting encrypted state back
+#   to main.
+#
+# State is encrypted client-side (see projects/irc/encryption.tf);
+# the passphrase and the Railway credentials are Actions secrets,
+# never committed. The concurrency group serializes applies: git
+# is the state store, so two applies must never overlap — and do
+# not run a local apply while a workflow apply is in flight.
+
+on:
+  pull_request:
+    paths:
+      - "projects/**"
+      - "modules/**"
+      - "examples/**"
+      - ".github/workflows/tofu.yml"
+  push:
+    branches: [main]
+    paths:
+      - "projects/**"
+      - "modules/**"
+      - ".github/workflows/tofu.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tofu-irc
+  cancel-in-progress: false
+
+env:
+  TF_IN_AUTOMATION: "true"
+  RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+  TF_VAR_bundle_token: ${{ secrets.TF_VAR_BUNDLE_TOKEN }}
+  TF_VAR_state_passphrase: ${{ secrets.TF_VAR_STATE_PASSPHRASE }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.13.14
+          tofu_wrapper: false
+      - name: Format check
+        run: tofu fmt -check -recursive
+      - name: Validate every root and module
+        run: |
+          for d in projects/irc examples/current \
+                   modules/cloudflare-cert-delivery \
+                   modules/railway-haproxy-tls modules/boat-agent; do
+            echo "== $d"
+            (cd "$d" && tofu init -backend=false -input=false >/dev/null && tofu validate)
+          done
+
+  plan:
+    if: github.event_name == 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.13.14
+          tofu_wrapper: false
+      - name: Plan projects/irc
+        working-directory: projects/irc
+        run: |
+          tofu init -input=false
+          tofu plan -input=false -no-color | tee plan.txt
+          {
+            echo '## Plan — projects/irc'
+            echo '```'
+            cat plan.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  apply:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: opentofu/setup-opentofu@v1
+        with:
+          tofu_version: 1.13.14
+          tofu_wrapper: false
+      - name: Apply projects/irc
+        working-directory: projects/irc
+        run: |
+          tofu init -input=false
+          tofu apply -input=false -auto-approve -no-color
+      - name: Commit the state back
+        run: |
+          if git diff --quiet -- projects/irc/terraform.tfstate projects/irc/.terraform.lock.hcl; then
+            echo "State unchanged; nothing to commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add projects/irc/terraform.tfstate projects/irc/.terraform.lock.hcl
+            git commit -m "tofu apply: update encrypted state [skip ci]"
+            git push
+          fi
