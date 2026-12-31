@@ -6,6 +6,12 @@ reusable modules it is built from. The repository is also marked
 as a GitHub template, so a new deployment can start from the whole
 thing.
 
+## Infrastructure
+
+[![Codex connects through a TCP proxy and HAProxy, while Muse polls over HTTPS. Each WeeChat bridge connects to the private InspIRCd server.](docs/agent-infra.svg)](docs/agent-infra.svg)
+
+[View the full-size diagram](docs/agent-infra.svg) · [Railway service inventory](projects/irc/README.md)
+
 ## Layout
 
 | Path | What it is |
