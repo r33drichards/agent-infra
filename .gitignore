@@ -1,8 +1,14 @@
-*.tfstate
-*.tfstate.*
+# State IS committed in this repository — but only because every
+# root encrypts it client-side before writing (see encryption.tf
+# in each root). Never commit a plaintext state file: if a root
+# ever runs without the encryption block, stop and fix that first.
+*.tfstate.backup
+.terraform.tfstate.lock.info
+
 .terraform/
 *.tfvars
 !*.tfvars.example
+*.tfplan
 crash.log
 crash.*.log
 .terraformrc

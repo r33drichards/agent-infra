@@ -43,19 +43,30 @@ import {
 # Live values: prod    junction.proxy.rlwy.net:12107
 #              staging viaduct.proxy.rlwy.net:28513
 # The proxy port and domain are assigned by Railway and read back
-# as attributes. Import IDs for tcp proxies are composite
-# (project:environment:proxy); look the proxy ID up in the Railway
-# dashboard or API and use the `tofu import` commands in README.md.
+# as attributes. Import IDs are service:environment:proxy
+# composites; the variable import format is
+# service:environment-NAME:name. Both formats were confirmed
+# against the provider during the 2026-12-30 adoption.
 resource "railway_tcp_proxy" "haproxy_prod" {
   application_port = 8443
   environment_id   = local.environment_id
   service_id       = railway_service.haproxy_prod.id
 }
 
+import {
+  to = railway_tcp_proxy.haproxy_prod
+  id = "56fdf864-d070-45c1-b926-e5a2481e26c8:c7e27f4f-f5ef-43ca-9735-7949a42aa33a:a39d7577-7eae-498e-a5e4-6d2e199e4dda"
+}
+
 resource "railway_tcp_proxy" "haproxy_staging" {
   application_port = 8443
   environment_id   = local.environment_id
   service_id       = railway_service.haproxy_staging.id
+}
+
+import {
+  to = railway_tcp_proxy.haproxy_staging
+  id = "8e5b8ff9-a8ec-47d7-a325-93064f071656:c7e27f4f-f5ef-43ca-9735-7949a42aa33a:00b12472-2601-4d9e-b0bb-da95c9204ff3"
 }
 
 # ---------------------------------------------------------------------

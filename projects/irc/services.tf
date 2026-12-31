@@ -1,10 +1,9 @@
 # Services in the `irc` project, production environment.
-# Inventoried from the live project on 2026-12-30.
-#
-# Adoption note: branch and root-directory settings marked CHECK
-# were not all visible through the API. After the first
-# `tofu import` / `tofu plan`, reconcile any drift the plan shows
-# back into this file before applying anything.
+# Inventoried from the live project on 2026-12-30 and reconciled
+# against the first adoption plan the same day: branch names,
+# volumes, start commands and similar settings below are the
+# values the live services actually carry, so the adoption apply
+# changes nothing.
 
 # ---------------------------------------------------------------------
 # InspIRCd — the IRC server itself. Private networking only
@@ -15,7 +14,12 @@ resource "railway_service" "docker" {
   name               = "docker"
   project_id         = local.project_id
   source_repo        = "r33drichards/docker"
-  source_repo_branch = "main" # CHECK on first plan
+  source_repo_branch = "master"
+
+  volume = {
+    mount_path = "/inspircd/persistent"
+    name       = "inspircd-persistent"
+  }
 }
 
 import {
@@ -34,6 +38,11 @@ resource "railway_service" "weechat_mcp_codex" {
   project_id         = local.project_id
   source_repo        = "r33drichards/weechat-mcp"
   source_repo_branch = "main"
+
+  volume = {
+    mount_path = "/data/weechat"
+    name       = "weechat-mcp-codex-data"
+  }
 }
 
 import {
@@ -41,11 +50,21 @@ import {
   id = "3e31fa87-19fc-43e8-91d4-e22dd6f57088"
 }
 
+# Note: in the Railway dashboard this service is named
+# "weechat-mcp-Muse", but the provider reads service names back
+# lowercased, so the configuration carries the lowercase form to
+# keep plans clean. (The resource label also keeps the older
+# "claude" spelling; labels are local to this configuration.)
 resource "railway_service" "weechat_mcp_claude" {
-  name               = "weechat-mcp-claude"
+  name               = "weechat-mcp-muse"
   project_id         = local.project_id
   source_repo        = "r33drichards/weechat-mcp"
   source_repo_branch = "main"
+
+  volume = {
+    mount_path = "/data/weechat"
+    name       = "weechat-mcp-muse-volume"
+  }
 }
 
 import {
@@ -53,12 +72,18 @@ import {
   id = "0f6fe7e9-1d2e-4f75-b8d0-db806ab1daed"
 }
 
-# Staging / experimental bridges.
+# Staging / experimental bridges. Both staging bridges track the
+# staging-events-robustness branch, like the HAProxy services.
 resource "railway_service" "weechat_mcp_staging" {
   name               = "weechat-mcp-staging"
   project_id         = local.project_id
   source_repo        = "r33drichards/weechat-mcp"
-  source_repo_branch = "main" # CHECK on first plan
+  source_repo_branch = "staging-events-robustness"
+
+  volume = {
+    mount_path = "/data/weechat"
+    name       = "weechat-mcp-staging-volume"
+  }
 }
 
 import {
@@ -70,7 +95,12 @@ resource "railway_service" "weechat_mcp_staging_speak" {
   name               = "weechat-mcp-staging-speak"
   project_id         = local.project_id
   source_repo        = "r33drichards/weechat-mcp"
-  source_repo_branch = "main" # CHECK on first plan
+  source_repo_branch = "staging-events-robustness"
+
+  volume = {
+    mount_path = "/data/weechat"
+    name       = "weechat-mcp-staging-speak-volume"
+  }
 }
 
 import {
@@ -79,10 +109,17 @@ import {
 }
 
 resource "railway_service" "weechat_mcp_dip" {
-  name               = "weechat-mcp-dip"
-  project_id         = local.project_id
-  source_repo        = "r33drichards/weechat-mcp"
-  source_repo_branch = "main" # CHECK on first plan
+  name                = "weechat-mcp-dip"
+  project_id          = local.project_id
+  source_repo         = "r33drichards/weechat-mcp"
+  source_repo_branch  = "main"
+  start_command       = "python /app/container_entrypoint.py"
+  restart_policy_type = "ALWAYS"
+
+  volume = {
+    mount_path = "/data/weechat"
+    name       = "weechat-mcp-dip-data"
+  }
 }
 
 import {
@@ -92,12 +129,14 @@ import {
 
 # ---------------------------------------------------------------------
 # Boat MCP host — the API the Boat sandbox agent runtime talks to.
+# Runs serverless (sleeps when idle) in the live project.
 # ---------------------------------------------------------------------
 resource "railway_service" "boat_mcp_host" {
   name               = "boat-mcp-host"
   project_id         = local.project_id
   source_repo        = "r33drichards/boat-mcp-host"
-  source_repo_branch = "main" # CHECK on first plan
+  source_repo_branch = "main"
+  serverless         = true
 }
 
 import {
@@ -113,9 +152,15 @@ import {
 # repurpose them.
 # ---------------------------------------------------------------------
 resource "railway_service" "cuse2_weechat_mcp" {
-  name         = "cuse2-weechat-mcp"
-  project_id   = local.project_id
-  source_image = "ghcr.io/r33drichards/weechat-mcp/managed-js@sha256:53fa2eaa06a3f170000b51fc3da77351aeeecfee215a729683b353d1aa5695d5"
+  name          = "cuse2-weechat-mcp"
+  project_id    = local.project_id
+  source_image  = "ghcr.io/r33drichards/weechat-mcp/managed-js@sha256:53fa2eaa06a3f170000b51fc3da77351aeeecfee215a729683b353d1aa5695d5"
+  start_command = "/bin/sh -c 'while [ ! -f /data/weechat/.cuse2-cutover-approved ]; do sleep 2; done; exec /app/.venv/bin/python /app/container_entrypoint.py'"
+
+  volume = {
+    mount_path = "/data/weechat"
+    name       = "cuse2-weechat-data"
+  }
 }
 
 import {
@@ -123,10 +168,19 @@ import {
   id = "aaf0e038-572f-4524-bbcd-1f145bb6306e"
 }
 
+# The live start command of the pi WeeChat service embeds its
+# relay password, so it is deliberately NOT written into this
+# repository: ignore_changes keeps OpenTofu from ever proposing
+# to touch it (or the volume). Manage this service in the Railway
+# dashboard, not from here.
 resource "railway_service" "weechat" {
   name         = "weechat"
   project_id   = local.project_id
   source_image = "moothecow/weechat:2.0"
+
+  lifecycle {
+    ignore_changes = [start_command, volume]
+  }
 }
 
 import {

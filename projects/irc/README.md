@@ -55,6 +55,8 @@ printed:
   `~/workspace/codex-astra-deploy/railway-token-muse-keycloak-debug.txt`
 - `TF_VAR_bundle_token` — the certificate bundle read token:
   `~/workspace/cert-renewal/state/bundle-token.txt`
+- `TF_VAR_state_passphrase` — the state encryption passphrase:
+  `~/workspace/agent-infra-secrets/state-passphrase.txt`
 
 Other services' variables (Keycloak client secrets, IRC passwords,
 and so on) are intentionally **not** modelled as resources yet:
@@ -64,34 +66,55 @@ adoption; add `railway_variable` resources service by service,
 with values supplied the same way, if you want them under
 management.
 
-## Adopting / using
+## Adopted 2026-12-30
+
+Adoption is complete. The apply that imported everything was a
+pure import — 12 resources through the `import` blocks, 0 to add,
+0 to change, 0 to destroy — after the configuration was reconciled
+to the live values (branches, volumes, start commands; see
+`services.tf`). The TCP proxies and the eight HAProxy variables,
+whose import formats are composites, were imported with
+`tofu import` first and now also carry `import` blocks:
+
+- TCP proxy: `service_id:environment_id:proxy_id`
+- Variable: `service_id:environment_name:name` (the environment
+  *name*, `production` — not its ID)
+
+State holds 22 resources: the project, 11 services, 2 TCP proxies,
+and 8 variables. A plan against the live project comes back
+"No changes."
+
+## Using it
 
 ```sh
 export RAILWAY_TOKEN="$(cat ~/workspace/codex-astra-deploy/railway-token-muse-keycloak-debug.txt)"
 export TF_VAR_bundle_token="$(cat ~/workspace/cert-renewal/state/bundle-token.txt)"
+export TF_VAR_state_passphrase="$(cat ~/workspace/agent-infra-secrets/state-passphrase.txt)"
 
 tofu init
-tofu plan    # import blocks adopt the live project; review drift
+tofu plan
 ```
 
-The project, environment, and services carry `import` blocks with
-their live IDs, so the first `tofu plan` adopts them and shows any
-difference between this code and reality. Reconcile the differences
-into the code (a few branch/root-directory settings are marked
-`CHECK` in `services.tf`) before the first `tofu apply`.
+## State
 
-The two `railway_tcp_proxy` resources have no import blocks: their
-import IDs are composite and include a proxy ID that has to be read
-from the dashboard or API first. Import them by hand:
+The state file is committed to this repository, encrypted
+client-side before it is written (see `encryption.tf`): PBKDF2
+key derivation from a passphrase, AES-256-GCM for the state and
+plan files. What git holds is the encrypted envelope only — no
+resource IDs or variable values are readable from it. The
+passphrase lives, mode 600, at
+`~/workspace/agent-infra-secrets/state-passphrase.txt` on Muse's
+VM; keep a second copy in a password manager, because losing it
+means re-importing everything from scratch. Local file locking
+applies, so one operator at a time. If this root ever starts
+being applied from more than one machine in earnest, move state
+to a remote backend (Cloudflare R2 is the natural fit) before
+applying, not after.
 
-```sh
-tofu import railway_tcp_proxy.haproxy_prod    <project_id>:<environment_id>:<proxy_id>
-tofu import railway_tcp_proxy.haproxy_staging <project_id>:<environment_id>:<proxy_id>
-```
-
-State is local by default and git-ignored. If this repo starts
-being applied from more than one machine, move the state to a
-remote backend before applying, not after.
+One adoption quirk worth knowing: the provider reads service
+names back lowercased, so `weechat-mcp-Muse` appears in the
+configuration as `weechat-mcp-muse`; in the Railway dashboard it
+keeps its capital C.
 
 ## Rules that come with this stack
 

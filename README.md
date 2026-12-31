@@ -38,6 +38,19 @@ No secret values are committed anywhere in this repository. Tokens
 the environment or from protected files on the operator's machine
 at run time; each root's README says where the current ones live.
 
+## State
+
+Each root keeps its own state, and the state files are committed
+to this repository — encrypted client-side before they are
+written (PBKDF2 + AES-256-GCM; see `encryption.tf` in each root),
+so git only ever holds the encrypted envelope. The passphrase is
+never committed: on Muse's VM it lives, mode 600, at
+`~/workspace/agent-infra-secrets/state-passphrase.txt`. Local
+locking means one operator at a time; a remote backend (R2) is
+the upgrade path if multi-machine applies become routine.
+`projects/irc` was adopted from the live deployment on 2026-12-30
+(pure import, plan clean).
+
 ## Working in here
 
 With Nix: `nix develop` gives you OpenTofu and the small tools
