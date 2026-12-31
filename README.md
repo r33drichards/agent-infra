@@ -1,4 +1,4 @@
-# infra — OpenTofu monorepo for Robert's agent infrastructure
+# agent-infra — OpenTofu monorepo for Robert's agent infrastructure
 
 One repository for the infrastructure behind the IRC stack and the
 Boat Codex agent: the concrete definition of what is live, and the
@@ -39,6 +39,12 @@ the environment or from protected files on the operator's machine
 at run time; each root's README says where the current ones live.
 
 ## Working in here
+
+With Nix: `nix develop` gives you OpenTofu and the small tools
+the workflows use, on any of the usual platforms. The flake also
+exposes the reference example as a template:
+`nix flake new -t github:r33drichards/agent-infra <dir>` (or
+`nix flake new -t . <dir>` from a checkout).
 
 Each root (`projects/irc/`, `examples/current/`) is its own
 OpenTofu working directory with its own state; the modules are
