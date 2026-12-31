@@ -102,7 +102,15 @@ jobs:
           tofu apply -input=false -auto-approve -no-color
       - name: Commit the state back
         run: |
-          if git diff --quiet -- projects/irc/terraform.tfstate projects/irc/.terraform.lock.hcl; then
+          # Rebase the state commit onto the newest main first: a
+          # run dispatched before a previous run's state commit
+          # landed would otherwise push a non-fast-forward and
+          # fail. reset --soft keeps the freshly applied state in
+          # the working tree; if it matches what is already on
+          # main (the usual no-op case), there is nothing to do.
+          git fetch origin main
+          git reset --soft origin/main
+          if git diff --cached --quiet -- projects/irc/terraform.tfstate projects/irc/.terraform.lock.hcl; then
             echo "State unchanged; nothing to commit."
           else
             git config user.name "github-actions[bot]"
