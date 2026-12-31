@@ -43,6 +43,10 @@ event subscriptions on every channel message. The sandbox is
 the one piece with no OpenTofu provider; `modules/boat-agent`
 records its deployment contract as a manifest instead.
 
+The repository carries a diagram of the two IRC paths (Codex's
+and Muse's) as an editable SVG:
+https://github.com/r33drichards/agent-infra/blob/main/docs/agent-infra.svg
+
 ## How a message travels
 
 A person posts in `#codex`. InspIRCd delivers it to the Codex
