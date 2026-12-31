@@ -11,7 +11,7 @@ drift.
 | --- | --- | --- |
 | `codex-appserver.service` | `~/.config/systemd/user/codex-appserver.service` | The user unit. Runs the wrapper, restarts it always. |
 | `codex-appserver-run.sh` | `~/astra/codex-appserver-run.sh` | The wrapper. Mints a Keycloak token once at startup (a gate proving the client secret works, plus the credential for the driver's own startup bridge calls), exports `WEECHAT_BRIDGE_TOKEN`, `CODEX_INTERNAL_ORIGINATOR_OVERRIDE=codex_cli_rs` and `RUST_LOG=info`, then execs the driver. |
-| `appserver_driver.py` | `~/astra/appserver_driver.py` | The driver. Points the bridge subscription at the stable inbox, spawns the fork app-server over stdio, holds the dedicated thread, tracks turns, and implements the pending-task marker + one guarded resume for turns cut by a restart. Its module docstring is the design document. |
+| `appserver_driver.py` | `~/astra/appserver_driver.py` | The driver. Points the bridge subscription at the stable inbox, spawns the fork app-server over stdio, holds the dedicated thread, tracks turns, implements the pending-task marker + one guarded resume for turns cut by a restart, and restarts the unit when a turn is wedged (repeated response-stream disconnects and no progress for five minutes — see the module docstring and issue #2). Its module docstring is the design document. |
 | `mint_bridge_headers.py` | `~/astra/mint_bridge_headers.py` | The `http_headers_helper` from `config.toml`. Mints a fresh Keycloak client-credentials token (realm `codex`, client `mcp-js-service`) on every call and prints the `Authorization` header as JSON. This is what renews the bridge credential in-process; the service never restarts for token refresh. |
 | `config.toml` | `~/.codex/config.toml` | The app-server's configuration: model and reasoning mode, the weechat bridge server (events + wake_on_event, the helper, the 21-tool allowlist), the computer-use and mca-rcc stdio servers, and the message.created subscription on the `codex-app` inbox. |
 | `board.py` | `~/astra/board.py` | The agent's helper for its NocoDB Agent Tasks board (list / in-progress / patch). |
@@ -62,3 +62,17 @@ removed on purpose — the in-process helper and native event
 subscriptions replaced them. Do not re-enable any of them; if
 something looks like it needs a timer or a watchdog, the bug is
 upstream of that instinct.
+
+One mechanism added later is not in that class, and the
+distinction matters. The driver's turn watchdog (issue #2,
+2026-12-31) polls nothing external, mints no tokens and touches
+no subscriptions: it watches the active turn's own progress
+signals inside the driver, and when a turn has provably stopped
+progressing — repeated response-stream disconnects and no item
+progress for five minutes — its only action is to terminate the
+app-server so the unit restarts and the pending-task marker
+machinery performs the recovery that a manual restart otherwise
+would. A turn cut off from its model backend has no in-process
+mechanism to appeal to; the restart is the recovery, and the
+marker makes it safe. Do not generalise this into external
+pollers or symptom timers — the retired list above still stands.

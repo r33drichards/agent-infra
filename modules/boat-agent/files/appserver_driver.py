@@ -35,6 +35,27 @@ driver waits a short grace period in case a replayed or fresh message
 starts a turn on its own, then submits one resume turn on the same
 thread through turn/start. A marker whose pending turn is itself a
 resume is never resumed a second time.
+
+Wedged-turn restart: a turn whose stream to the model backend is
+cut retries reconnecting on its own, and that retry loop has no
+overall deadline (2026-12-31, issue #2: one turn cycled reconnects
+for over 35 minutes while short requests from the same sandbox
+succeeded). Because the app-server runs one turn at a time, a
+wedged turn blocks every queued message behind it, and from the
+channel it looks exactly like a long honest turn. The
+turn_watchdog below watches the active turn's own progress: item
+notifications are progress; error notifications carrying a
+response-stream disconnect are not. A turn with at least
+TURN_MIN_STREAM_ERRORS disconnects and no progress for
+TURN_STALL_SECONDS is wedged, not busy, so the watchdog
+terminates the app-server; the driver exits, systemd restarts the
+unit, and the marker machinery above performs the recovery (or
+leaves the agent idle and responsive when the wedged turn was
+itself the one allowed resume). This is deliberately not one of
+the retired external watchdogs: it polls nothing, mints no tokens
+and touches no subscriptions -- it only ends a process whose turn
+has provably stopped making progress, which is the manual restart
+that recovered the 2026-12-31 outage, automated.
 """
 import json
 import os
@@ -58,6 +79,9 @@ STABLE_INBOX = "codex-app"
 CHANNEL_ID = "irc.docker.#codex"
 PENDING_TASK_FILE = os.path.join(HOME, "astra", "appserver-pending-task.json")
 RESUME_GRACE_SECONDS = 30
+TURN_STALL_SECONDS = 300
+TURN_MIN_STREAM_ERRORS = 3
+TURN_WATCHDOG_INTERVAL_SECONDS = 20
 
 log_lock = threading.Lock()
 
@@ -284,6 +308,8 @@ class Server:
                         "thread_id": params.get("threadId"),
                         "turn_id": turn.get("id"),
                         "started_at": time.time(),
+                        "last_progress_at": time.time(),
+                        "stream_errors": 0,
                         "substantive": False,
                         "from_event": False,
                         "is_resume": False,
@@ -322,6 +348,7 @@ class Server:
                     if active is None or \
                             params.get("turnId") != active["turn_id"]:
                         return
+                    active["last_progress_at"] = time.time()
                     if item.get("type") == "functionCallOutput" and \
                             item.get("name") == "event":
                         # The fork delivers each bridge event into its
@@ -340,6 +367,29 @@ class Server:
                         elif now - active["last_write"] > 15:
                             active["summary"] = _item_summary(item)
                             self._write_marker()
+            elif method == "item/completed":
+                with self.track_lock:
+                    active = self.active_turn
+                    if active is not None and \
+                            params.get("turnId") == active["turn_id"]:
+                        active["last_progress_at"] = time.time()
+            elif method == "error":
+                # A response-stream disconnect is the wedge signal
+                # the turn watchdog counts (see module docstring).
+                # It is not progress: the turn's link to the model
+                # backend was cut and the app-server is retrying.
+                err = params.get("error") or {}
+                info = err.get("codexErrorInfo") or {}
+                details = str(err.get("additionalDetails") or "")
+                if "responseStreamDisconnected" in info or \
+                        "stream disconnected" in details:
+                    with self.track_lock:
+                        active = self.active_turn
+                        if active is not None and \
+                                params.get("turnId") in \
+                                (None, active["turn_id"]):
+                            active["stream_errors"] = \
+                                active.get("stream_errors", 0) + 1
             elif method == "turn/completed":
                 turn = params.get("turn") or {}
                 tid = turn.get("id")
@@ -397,6 +447,8 @@ class Server:
                     "thread_id": marker.get("thread_id"),
                     "turn_id": turn_id,
                     "started_at": time.time(),
+                    "last_progress_at": time.time(),
+                    "stream_errors": 0,
                     "substantive": True,
                     "from_event": False,
                     "is_resume": True,
@@ -557,6 +609,59 @@ def subscription_watchdog(srv, thread_id):
                 srv.sub_retry_times = []
 
 
+def _turn_is_wedged(active, now):
+    """True when a turn has provably stopped making progress.
+
+    Both halves are required: repeated response-stream disconnects
+    (the turn's link to the model backend keeps being cut) and a
+    full stall window with no item progress. A long honest turn
+    fails the test either way -- a turn waiting on a long command
+    sees no stream errors, and a turn on a healthy stream keeps
+    producing items between any retries.
+    """
+    if active is None:
+        return False
+    if active.get("stream_errors", 0) < TURN_MIN_STREAM_ERRORS:
+        return False
+    last = active.get("last_progress_at") or active.get("started_at") or now
+    return now - last >= TURN_STALL_SECONDS
+
+
+def turn_watchdog(srv):
+    """Restart the unit when the active turn is wedged.
+
+    Terminating the app-server ends the driver (its stdout closes
+    and the process exits), systemd restarts the unit
+    (Restart=always), and the next generation's startup path --
+    initialize, thread resume, pending-task marker -- performs the
+    recovery, exactly as in the manual restart that recovered the
+    2026-12-31 outage. Fires at most once: the process is on its
+    way out.
+    """
+    while srv.alive:
+        time.sleep(TURN_WATCHDOG_INTERVAL_SECONDS)
+        with srv.track_lock:
+            active = srv.active_turn
+            snapshot = dict(active) if active is not None else None
+        if not _turn_is_wedged(snapshot, time.time()):
+            continue
+        log(f"turn watchdog: turn {snapshot['turn_id']} has made no "
+            f"progress for "
+            f"{time.time() - snapshot['last_progress_at']:.0f}s with "
+            f"{snapshot['stream_errors']} response-stream "
+            f"disconnects; terminating the app-server so systemd "
+            f"restarts the unit and the marker machinery recovers")
+        try:
+            srv.proc.terminate()
+            try:
+                srv.proc.wait(timeout=10)
+            except Exception:
+                srv.proc.kill()
+        except Exception as e:
+            log(f"turn watchdog: terminating the server failed: {e}")
+        return
+
+
 def main():
     log("driver starting")
     token = os.environ.get("WEECHAT_BRIDGE_TOKEN")
@@ -624,6 +729,9 @@ def main():
     threading.Thread(target=subscription_watchdog,
                      args=(srv, thread_id), daemon=True).start()
     log("subscription watchdog running")
+
+    threading.Thread(target=turn_watchdog, args=(srv,), daemon=True).start()
+    log("turn watchdog running")
 
     log(f"driver holding connection; thread={thread_id}")
     while srv.alive and srv.proc.poll() is None:
