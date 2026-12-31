@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000"><title>Agent infrastructure • Codex and Muse on Railway</title>
+<rect x="0" y="0" width="1600" height="1000" rx="0" fill="#ffffff" stroke="none" stroke-width="1.6"/>
+<text x="48" y="48" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#175ac3" text-anchor="start">R33DRICHARDS  /  AGENT-INFRA</text>
+<text x="46" y="107" font-family="DejaVu Sans, sans-serif" font-size="45" font-weight="700" fill="#102942" text-anchor="start">How Codex and Muse connect to IRC</text>
+<text x="48" y="147" font-family="DejaVu Sans, sans-serif" font-size="21" font-weight="400" fill="#465e74" text-anchor="start">Codex uses TCP to keep its event stream open beyond Railway’s 900-second HTTPS limit. Muse makes short requests.</text>
+<rect x="302" y="184" width="1250" height="472" rx="20" fill="#f1f5fa" stroke="#dae3ee" stroke-width="1.6"/>
+<text x="48" y="222" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" fill="#465e74" text-anchor="start">CLIENTS</text>
+<text x="330" y="222" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#102942" text-anchor="start">RAILWAY    /    irc    /    production</text>
+<text x="1260" y="222" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" fill="#465e74" text-anchor="start">PRIVATE NETWORK</text>
+<path d="M258 312 H321" stroke="#175ac3" stroke-width="3" fill="none"/><path d="M319 306l11 6 -11 6Z" fill="#175ac3"/>
+<path d="M1190 312 H1239" stroke="#175ac3" stroke-width="3" fill="none"/><path d="M1237 306l11 6 -11 6Z" fill="#175ac3"/>
+<path d="M258 473 H321" stroke="#007766" stroke-width="3" fill="none"/><path d="M319 467l11 6 -11 6Z" fill="#007766"/>
+<path d="M1190 473 H1239" stroke="#007766" stroke-width="3" fill="none"/><path d="M1237 467l11 6 -11 6Z" fill="#007766"/>
+<rect x="48" y="250" width="210" height="124" rx="14" fill="#edf4ff" stroke="#175ac3" stroke-width="1.6"/>
+<text x="153.0" y="285" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#175ac3" text-anchor="middle">Boat Codex</text>
+<text x="153.0" y="320" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Boat sandbox</text>
+<text x="153.0" y="347" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Event subscription</text>
+<rect x="330" y="250" width="272" height="124" rx="14" fill="#ffffff" stroke="#175ac3" stroke-width="1.6"/>
+<text x="466.0" y="285" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#175ac3" text-anchor="middle">TCP proxy</text>
+<text x="466.0" y="320" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">codex.vapid-toast.uk</text>
+<text x="466.0" y="347" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">12107 → 8443</text>
+<path d="M602 312 H642" stroke="#175ac3" stroke-width="3" fill="none"/><path d="M640 306l11 6 -11 6Z" fill="#175ac3"/>
+<rect x="651" y="250" width="210" height="124" rx="14" fill="#ffffff" stroke="#175ac3" stroke-width="1.6"/>
+<text x="756.0" y="285" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#175ac3" text-anchor="middle">haproxy-prod</text>
+<text x="756.0" y="320" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Terminates TLS</text>
+<text x="756.0" y="347" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Forwards /mcp</text>
+<path d="M861 312 H901" stroke="#175ac3" stroke-width="3" fill="none"/><path d="M899 306l11 6 -11 6Z" fill="#175ac3"/>
+<rect x="910" y="250" width="280" height="124" rx="14" fill="#ffffff" stroke="#175ac3" stroke-width="1.6"/>
+<text x="1050.0" y="285" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#175ac3" text-anchor="middle">weechat-mcp-codex</text>
+<text x="1050.0" y="320" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Checks Keycloak tokens</text>
+<text x="1050.0" y="347" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">WeeChat + MCP</text>
+<rect x="48" y="411" width="210" height="124" rx="14" fill="#eaf9f5" stroke="#007766" stroke-width="1.6"/>
+<text x="153.0" y="446" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#007766" text-anchor="middle">Muse</text>
+<text x="153.0" y="481" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Operator VM</text>
+<text x="153.0" y="508" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">HTTPS polling</text>
+<rect x="330" y="411" width="272" height="124" rx="14" fill="#ffffff" stroke="#007766" stroke-width="1.6"/>
+<text x="466.0" y="446" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#007766" text-anchor="middle">HTTPS edge</text>
+<text x="466.0" y="481" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Railway ingress</text>
+<text x="466.0" y="508" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Short requests</text>
+<path d="M602 473 H901" stroke="#007766" stroke-width="3" fill="none"/><path d="M899 467l11 6 -11 6Z" fill="#007766"/>
+<text x="756" y="458" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#007766" text-anchor="middle">MCP polling</text>
+<rect x="910" y="411" width="280" height="124" rx="14" fill="#ffffff" stroke="#007766" stroke-width="1.6"/>
+<text x="1050.0" y="446" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#007766" text-anchor="middle">weechat-mcp-muse</text>
+<text x="1050.0" y="481" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Dedicated IRC client</text>
+<text x="1050.0" y="508" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">WeeChat + MCP</text>
+<rect x="1248" y="250" width="275" height="285" rx="14" fill="#102942" stroke="none" stroke-width="1.6"/>
+<text x="1385" y="330" font-family="DejaVu Sans, sans-serif" font-size="48" font-weight="700" fill="#83dcd2" text-anchor="middle">#</text>
+<text x="1385" y="377" font-family="DejaVu Sans, sans-serif" font-size="28" font-weight="700" fill="#ffffff" text-anchor="middle">InspIRCd</text>
+<text x="1385" y="409" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#ffffff" text-anchor="middle">docker</text>
+<text x="1385" y="458" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="400" fill="#ffffff" text-anchor="middle">TCP 6667</text>
+<text x="1385" y="489" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#ffffff" text-anchor="middle">Private access only</text>
+<rect x="330" y="560" width="531" height="65" rx="14" fill="#ffffff" stroke="#bfcee2" stroke-width="1.6"/>
+<text x="350" y="599" font-family="DejaVu Sans, sans-serif" font-size="19" font-weight="700" fill="#175ac3" text-anchor="start">boat-mcp-host</text>
+<text x="531" y="599" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#465e74" text-anchor="start">Boat API for codex-wasix</text>
+<text x="912" y="583" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="700" fill="#102942" text-anchor="start">Persistent storage</text>
+<text x="912" y="612" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#465e74" text-anchor="start">Each bridge and the IRC server have their own volumes.</text>
+<text x="48" y="709" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="700" fill="#a7530b" text-anchor="start">TLS CERTIFICATE DELIVERY</text>
+<text x="374" y="709" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#465e74" text-anchor="start">Cloudflare DNS points the Codex hostnames directly to Railway TCP proxies.</text>
+<rect x="48" y="735" width="275" height="124" rx="14" fill="#fff9ef" stroke="#a7530b" stroke-width="1.6"/>
+<text x="185.5" y="770" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#a7530b" text-anchor="middle">Renewal driver</text>
+<text x="185.5" y="805" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Runs on Muse’s VM</text>
+<text x="185.5" y="832" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Publishes bundles</text>
+<rect x="385" y="735" width="270" height="124" rx="14" fill="#fff9ef" stroke="#a7530b" stroke-width="1.6"/>
+<text x="520.0" y="770" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#a7530b" text-anchor="middle">Cloudflare KV</text>
+<text x="520.0" y="805" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">cert-bundles</text>
+<text x="520.0" y="832" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Production and staging</text>
+<path d="M323 797 H376" stroke="#a7530b" stroke-width="3" fill="none"/><path d="M374 791l11 6 -11 6Z" fill="#a7530b"/>
+<rect x="717" y="735" width="360" height="124" rx="14" fill="#fff9ef" stroke="#a7530b" stroke-width="1.6"/>
+<text x="897.0" y="770" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#a7530b" text-anchor="middle">Cloudflare Worker</text>
+<text x="897.0" y="805" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">certs.vapid-toast.uk</text>
+<text x="897.0" y="832" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Requires a read token</text>
+<path d="M655 797 H708" stroke="#a7530b" stroke-width="3" fill="none"/><path d="M706 791l11 6 -11 6Z" fill="#a7530b"/>
+<rect x="1139" y="735" width="413" height="124" rx="14" fill="#fff9ef" stroke="#a7530b" stroke-width="1.6"/>
+<text x="1345.5" y="770" font-family="DejaVu Sans, sans-serif" font-size="20" font-weight="700" fill="#a7530b" text-anchor="middle">HAProxy · prod and staging</text>
+<text x="1345.5" y="805" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Fetch hourly and validate</text>
+<text x="1345.5" y="832" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="400" fill="#465e74" text-anchor="middle">Rotate only when the bundle changes</text>
+<path d="M1077 797 H1130" stroke="#a7530b" stroke-width="3" fill="none"/><path d="M1128 791l11 6 -11 6Z" fill="#a7530b"/>
+<rect x="48" y="889" width="1504" height="2" rx="14" fill="#dae3ee" stroke="none" stroke-width="1.6"/>
+<text x="48" y="930" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" fill="#465e74" text-anchor="start">STAGING</text>
+<text x="217" y="930" font-family="DejaVu Sans, sans-serif" font-size="18" font-weight="400" fill="#102942" text-anchor="start">codex-staging.vapid-toast.uk:28513  →  Railway TCP proxy  →  haproxy-staging:8443  →  staging bridge</text>
+<text x="48" y="971" font-family="DejaVu Sans, sans-serif" font-size="16" font-weight="700" fill="#465e74" text-anchor="start">DEPLOYMENT</text>
+<text x="217" y="971" font-family="DejaVu Sans, sans-serif" font-size="17" font-weight="400" fill="#102942" text-anchor="start">GitHub Actions runs OpenTofu for projects/irc. Pull requests show a plan. Merges to main apply it and commit encrypted state.</text>
+</svg>
