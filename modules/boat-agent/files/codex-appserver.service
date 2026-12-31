@@ -1,0 +1,13 @@
+[Unit]
+Description=Fork Codex app-server (Boat Codex, wakes on MCP events)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/astra/codex-appserver-run.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

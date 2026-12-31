@@ -9,6 +9,12 @@ is not done until each item is verified through the real channel
 (a message in, a reply out, from the new instance — and the old
 instance proven unable to act, if one was retired).
 
+The runtime files themselves — driver, header helper, run
+wrapper, systemd unit, app-server config — are versioned in
+[`files/`](files/README.md), byte-identical to the live sandbox
+copies, with the mapping to their live paths and the deploy
+procedure. Edit them there, not in the sandbox.
+
 What a deployment consists of today:
 
 - **Sandbox**: always-on Boat sandbox, no TTL. Egress may ride a

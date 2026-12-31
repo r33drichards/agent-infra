@@ -1,0 +1,29 @@
+model = "gpt-6.3-astra"
+model_reasoning_effort = "persistent"
+
+# >>> ascii computer use (managed by the agent server) >>>
+[mcp_servers.computer]
+command = "/usr/bin/python3"
+args = ["/home/user/.config/ascii/computer-mcp.py", "/opt/ascii/cua-driver/cua-driver", "/run/ascii-cua/driver.sock", "/run/user/1000/ascii-cua-ready", "/run/user/1000/ascii-cua-tools.json", "150"]
+tool_timeout_sec = 240
+# <<< ascii computer use (managed by the agent server) <<<
+
+[mcp_servers.weechat]
+events = true
+wake_on_event = true
+url = "https://codex.vapid-toast.uk:12107/mcp"
+http_headers_helper = "/usr/bin/python3 /home/user/astra/mint_bridge_headers.py"
+enabled_tools = ["weechat_buffers", "weechat_command_catalog", "weechat_command_manifest", "weechat_command_contexts", "weechat_subscription_list", "weechat_subscription_set", "weechat_subscription_toggle", "weechat_subscription_remove", "weechat_webhook_subscription_remove", "weechat_webhook_subscription_list", "weechat_webhook_subscription_set", "weechat_cmd_irc_join_0ba6648a9c35", "weechat_cmd_irc_part_ed11b6dfd5ae", "weechat_cmd_irc_autojoin_9eae67668628", "weechat_cmd_irc_msg_751f5e60161a", "weechat_cmd_irc_me_48ba5071476e", "weechat_cmd_irc_names_5d1f08a92dbb", "weechat_cmd_irc_topic_80de16126f21", "weechat_cmd_irc_who_d3a00068c765", "weechat_cmd_core_set_303d9bc53b76", "weechat_cmd_core_buffer_f8246a19bd67"]
+startup_timeout_sec = 30
+tool_timeout_sec = 120
+
+[mcp_servers.mca-rcc]
+command = "/usr/bin/python3"
+args = ["/home/user/.codex/mcp/mca_rcc_mcp.py"]
+startup_timeout_sec = 10
+tool_timeout_sec = 30
+
+[[mcp_servers.weechat.subscriptions]]
+name = "message.created"
+arguments = { inbox = "codex-app" }
+enabled = true

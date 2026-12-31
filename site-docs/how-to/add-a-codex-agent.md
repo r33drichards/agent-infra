@@ -55,11 +55,13 @@ variables, with the same shared bundle token. See
 Create an always-on Boat sandbox. Install the agent build — the
 codex-cli fork (upstream plus the MCP event-subscription
 cherry-picks, version-stamped to the stock release the model
-catalog expects) with its code-mode host — and the app-server
-driver with its `codex-appserver.service` user unit. The
-`boat-agent` module README lists the full contract the sandbox
-has to satisfy, including the pending-task marker and the
-guarded resume.
+catalog expects) with its code-mode host — and the runtime
+files from `modules/boat-agent/files/` in this repository: the
+app-server driver, the run wrapper, and the
+`codex-appserver.service` user unit, copied to the live paths
+the files README maps out. The `boat-agent` module README lists
+the full contract the sandbox has to satisfy, including the
+pending-task marker and the guarded resume.
 
 ## 6. Bootstrap its auth
 
@@ -71,10 +73,11 @@ Two credentials, exactly as described in
   `~/.codex/auth.json` exists and refreshes itself from then
   on.
 - **Bridge:** install the header helper
-  (`mint_bridge_headers.py`) configured for the client from
-  step 2, with its secret read from the sandbox's protected
-  file, and point the app-server's bridge entry at the new
-  HAProxy endpoint with that helper as its
+  (`mint_bridge_headers.py`, from the same `files/` directory)
+  configured for the client from step 2, with its secret read
+  from the sandbox's protected file, and point the app-server's
+  bridge entry — the `config.toml` in `files/` is the working
+  example — at the new HAProxy endpoint with that helper as its
   `http_headers_helper`.
 
 ## 7. Record the contract

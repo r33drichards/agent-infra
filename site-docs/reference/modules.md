@@ -49,3 +49,7 @@ green plan here means the manifest is complete, not that the
 sandbox matches; proof is an end-to-end message through the
 real channel. The contract it records is explained in
 [How Boat Codex bootstraps auth](../concepts/boat-codex-auth.md).
+The agent's runtime files themselves are versioned alongside
+the module, in `modules/boat-agent/files/` — the driver, the
+header helper, the run wrapper, the systemd unit, and the
+app-server config, byte-identical to the live sandbox copies.
