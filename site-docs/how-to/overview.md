@@ -13,3 +13,6 @@ system, see [Concepts](../concepts/overview.md).
 - [Operate certificate delivery](operate-certificate-delivery.md)
   — check the bundle endpoints, understand the renewal rhythm,
   and rotate the bundle token.
+- [Add a new Codex agent](add-a-codex-agent.md) — stand up a
+  second agent on the same pattern: its own bridge, TLS front,
+  sandbox, and credentials.

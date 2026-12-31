@@ -22,6 +22,7 @@ nav:
       - Run OpenTofu locally: how-to/run-tofu-locally.md
       - Import a live resource: how-to/import-a-live-resource.md
       - Operate certificate delivery: how-to/operate-certificate-delivery.md
+      - Add a new Codex agent: how-to/add-a-codex-agent.md
 
   - Concepts:
       - Overview: concepts/overview.md
