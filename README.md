@@ -1,0 +1,51 @@
+# infra — OpenTofu monorepo for Robert's agent infrastructure
+
+One repository for the infrastructure behind the IRC stack and the
+Boat Codex agent: the concrete definition of what is live, and the
+reusable modules it is built from. The repository is also marked
+as a GitHub template, so a new deployment can start from the whole
+thing.
+
+## Layout
+
+| Path | What it is |
+| --- | --- |
+| `projects/irc/` | The Railway project `irc` defined as OpenTofu, adopted from the live deployment (import blocks carry the live IDs): InspIRCd, the WeeChat + MCP bridges, the HAProxy TLS terminators, the Boat MCP host. Start with its README. |
+| `modules/cloudflare-cert-delivery` | Certificate bundles published at fixed token-gated URLs: a Workers KV namespace, the bundle-server Worker (source included), its route and DNS, and DNS-only CNAMEs for the services. |
+| `modules/railway-haproxy-tls` | The HAProxy TLS terminator pattern: Railway services in front of TCP Proxies that fetch their certificate bundle from the fixed URL, validate it fully, and rotate hourly to a valid changed bundle. This is what lets a long-lived event stream survive Railway's 900-second HTTPS edge limit. |
+| `modules/boat-agent` | The Boat sandbox agent deployment contract (sandbox, model, bridge endpoint, Keycloak pass, systemd unit, verification checklist). Boat has no OpenTofu provider, so this module is a manifest, not resources. |
+| `examples/current/` | All three modules instantiated with the live deployment's values (vapid-toast.uk, the `irc` project, Boat Codex), as the reference example. Documentation that compiles — the adopted source of truth for the Railway side is `projects/irc/`, so do not apply the same services from both roots. |
+
+## The shape, in one paragraph
+
+An agent in a Boat sandbox holds a long-lived event subscription
+to its bridge on Railway. Railway's HTTPS edge would kill that
+subscription every 900 seconds, so it runs over a TCP Proxy with
+HAProxy terminating TLS (`modules/railway-haproxy-tls`). HAProxy's
+certificate renews itself from a bundle published to a fixed
+token-gated Cloudflare URL (`modules/cloudflare-cert-delivery`),
+renewed by a driver on the operator's machine
+(`~/workspace/cert-renewal/` on Muse's VM, runbook there). The
+concrete services all of that serves are defined in
+`projects/irc/`, and the agent deployment itself — sandbox, forked
+CLI, systemd unit, Keycloak pass, and how it is verified — is the
+contract in `modules/boat-agent`.
+
+## Secrets
+
+No secret values are committed anywhere in this repository. Tokens
+(Railway, Cloudflare, the certificate bundle read token) come from
+the environment or from protected files on the operator's machine
+at run time; each root's README says where the current ones live.
+
+## Working in here
+
+Each root (`projects/irc/`, `examples/current/`) is its own
+OpenTofu working directory with its own state; the modules are
+shared building blocks. Validate a change before pushing:
+
+```sh
+cd projects/irc   # or examples/current
+tofu init -backend=false
+tofu validate
+```

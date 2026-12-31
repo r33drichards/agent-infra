@@ -1,0 +1,8 @@
+# Copy to terraform.tfvars (git-ignored) or supply via the
+# environment. Never commit a real value.
+#
+# On Muse's VM the token lives at
+# ~/workspace/cert-renewal/state/bundle-token.txt, so instead of a
+# tfvars file you can run:
+#   TF_VAR_bundle_token="$(cat ~/workspace/cert-renewal/state/bundle-token.txt)" tofu plan
+bundle_token = "replace-me"
