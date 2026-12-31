@@ -17,10 +17,13 @@ resource "cloudflare_workers_kv_namespace" "bundles" {
   title      = var.kv_title
 }
 
-# The bundle server Worker. Source in worker.js next to this file:
-# GET /<key> returns the KV value only with the bundle token, as an
-# Authorization Bearer header or as the final path segment;
-# anything else is 401, unknown keys are 404.
+# The bundle server Worker. Source in worker.js next to this file
+# (byte-identical to the live script as imported on 2026-12-30):
+# GET /<key> returns the KV value only when the request carries
+# the bundle token as an Authorization Bearer header; anything
+# else is 401, unknown keys are 404. (A variant that also accepts
+# the token as the final path segment exists in the renewal
+# tooling but was never deployed; the live Worker is Bearer-only.)
 resource "cloudflare_workers_script" "bundle_server" {
   account_id  = var.account_id
   script_name = var.worker_name
