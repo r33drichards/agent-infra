@@ -6,6 +6,7 @@
 .terraform.tfstate.lock.info
 
 .terraform/
+site/
 *.tfvars
 !*.tfvars.example
 *.tfplan

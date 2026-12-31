@@ -65,6 +65,19 @@ exposes the reference example as a template:
 `nix flake new -t github:r33drichards/agent-infra <dir>` (or
 `nix flake new -t . <dir>` from a checkout).
 
+## Documentation
+
+The full documentation — tutorials, how-to guides, concepts
+(including how Boat Codex bootstraps its auth), and reference —
+is published from `site-docs/` to GitHub Pages:
+
+https://r33drichards.github.io/agent-infra/
+
+It follows the Diataxis structure, in the same layout as the
+mcp-js documentation. Build it locally with
+`pip install mkdocs==1.6.1` and `mkdocs build --strict` (or
+`mkdocs serve` to read it while you write).
+
 ## CI: changes land through GitHub Actions
 
 The `tofu` workflow (`.github/workflows/tofu.yml`) is the normal

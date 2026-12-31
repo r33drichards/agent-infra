@@ -1,0 +1,40 @@
+site_name: agent-infra
+site_description: OpenTofu definitions for the agent infrastructure stack — Railway IRC services, HAProxy TLS, certificate delivery, and the Boat agent manifest
+site_url: https://r33drichards.github.io/agent-infra/
+repo_url: https://github.com/r33drichards/agent-infra
+repo_name: r33drichards/agent-infra
+edit_uri_template: edit/main/site-docs/{path}
+docs_dir: site-docs
+site_dir: site
+theme:
+  name: mkdocs
+plugins:
+  - search
+nav:
+  - Home: index.md
+
+  - Tutorials:
+      - Overview: tutorials/overview.md
+      - Make your first change through CI: tutorials/first-change.md
+
+  - How-to:
+      - Overview: how-to/overview.md
+      - Run OpenTofu locally: how-to/run-tofu-locally.md
+      - Import a live resource: how-to/import-a-live-resource.md
+      - Operate certificate delivery: how-to/operate-certificate-delivery.md
+
+  - Concepts:
+      - Overview: concepts/overview.md
+      - Architecture: concepts/architecture.md
+      - How Boat Codex bootstraps auth: concepts/boat-codex-auth.md
+      - State in git, encrypted: concepts/state-in-git.md
+
+  - Reference:
+      - Overview: reference/overview.md
+      - The irc project (projects/irc): reference/projects-irc.md
+      - Modules: reference/modules.md
+      - CI and secrets: reference/ci-and-secrets.md
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
