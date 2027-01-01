@@ -17,11 +17,18 @@ procedure. Edit them there, not in the sandbox.
 
 What a deployment consists of today:
 
-- **Sandbox**: always-on Boat sandbox, no TTL. Egress may ride a
-  Tailscale exit node on the operator's machine; if that machine
-  sleeps or closes, the agent can go dark until the path returns —
-  that is a known property of the current deployment, recorded in
-  the manifest owner's notes, not something this module can fix.
+- **Sandbox**: always-on Boat sandbox, no TTL. Egress is the
+  sandbox's own direct connection. An earlier arrangement routed
+  egress through a Tailscale exit node on the operator's laptop,
+  which made the laptop load-bearing: when its connection
+  degraded on 2026-12-31, the agent's long-lived streams were cut
+  and the agent went dark for about an hour (issue #2). The exit
+  node was removed that night at the operator's direction, and
+  direct egress was verified end to end — both long-lived
+  streams (bridge events and the model backend) and a reply
+  through the real channel. Do not reintroduce an exit node on a
+  personal machine; if egress ever needs help, the helper has to
+  be infrastructure, not someone's laptop.
 - **Agent binary**: the codex-cli fork (upstream + the MCP event
   subscription cherry-picks), version-stamped at build time to the
   stock release number because the model provider gates the model
